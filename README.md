@@ -82,8 +82,8 @@ run beside it on the same Pi ([sibling projects](docs/two_projects.md)). A third
 | **ISS SSTV** | ISS | Slow-scan TV pictures during ARISS events (Robot 36, PD120, PD180, …), decoded by the station's own decoder |
 | **ISS APRS** | ISS | The digipeater's packets, live on the Satellites map, and a map and list of the stations per pass |
 | **ISS voice** | ISS | The 2 m FM voice and the cross-band repeater, noise-filtered and playable on the pass's page |
-| **Amateur SSTV** | UmKA-1, VIZARD-meteo, SakhaCube, UTMN-2, Monitor-3/4, Lobachevsky, QMR-KWT-2, GALAPAGOS, SONATE-2, IO-86 | SSTV pictures |
-| **Pictures as data** | HyperView-1G, Luca, Geoscan-2/4/5, 239Alferov, HADES-SA, AO-123 and the Space-π cubesats | Pictures sent as packets (USP, Geoscan, GENESIS, SSDV) |
+| **Amateur SSTV** | UmKA-1, VIZARD-meteo, SakhaCube, UTMN-2, Monitor-3/4, Lobachevsky, QMR-KWT-2, GALAPAGOS, Luca, JAMX01, SONATE-2, IO-86 | SSTV pictures |
+| **Pictures as data** | Luca, Geoscan-2/4/5, 239Alferov, HADES-SA, AO-123 and the Space-π cubesats | Pictures sent as packets (USP, Geoscan, GENESIS, SSDV) |
 | **APRS and FM** | NO-44, SONATE-2, IO-86, SO-50, PO-101, AO-123, SO-131, QMR-KWT-2 | APRS stations on a map, FM repeater voice |
 
 Every pass records all of the satellite's downlinks, on 2 m and 70 cm at once when each band has

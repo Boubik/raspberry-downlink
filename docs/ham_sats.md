@@ -8,9 +8,9 @@ filter for FM voice and repeaters, and data decoders for pictures sent as packet
 
 ## The satellites
 
-Checked 11/12/2026 against AMSAT's live lists, SatNOGS DB and the operators' pages. Nanozond-1 was
-taken out (it re-entered on 20/04/2026); a station whose setting still names it is not refused, the
-name is just left out.
+Checked 26/12/2026 against AMSAT's live lists, SatNOGS DB and CelesTrak. Nanozond-1 and HyperView-1G
+were taken out (they re-entered on 20/04/2026 and 18/08/2026); a station whose setting still names
+one is not refused, the name is just left out.
 
 **Six-digit NORAD numbers.** Satellites launched since mid-2026 get numbers above 99999 (SO-131 is
 101101). Their TLEs carry them in Alpha-5 (`A1101`), which `predict` can't read, so `schedule.sh`
@@ -23,14 +23,14 @@ recomputed (`ham_sats.py tidy`). The pages still show the real number.
 | `UMKA-1` | UmKA-1 (RS40S) | 57172 | SSTV 437.625 MHz, Robot 36; pictures as data (USP) on the same frequency |
 | `VIZARD-METEO` | VIZARD-meteo (RS38S) | 57189 | SSTV 437.825 MHz, Robot 36; USP pictures |
 | `SAKHACUBE` | SakhaCube-Cholbon (RS18S) | 67290 | SSTV 437.350 MHz, Robot 36; USP pictures |
-| `UTMN-2` | UTMN-2 (RS27S) | 57203 | SSTV 436.125 MHz, Robot 36; USP pictures 435.485 MHz |
+| `UTMN-2` | UTMN-2 (RS27S) | 57203 | SSTV 436.125 MHz, Robot 36; USP pictures 436.125 and 435.680 MHz |
 | `MONITOR-4` | Monitor-4 (RS57S) | 57182 | SSTV 436.080 MHz, Robot 36; USP pictures |
 | `MONITOR-3` | Monitor-3 (RS58S) | 57180 | SSTV 435.290 MHz, Robot 36; USP pictures |
 | `LOBACHEVSKY` | Lobachevsky (RS83S) | 67284 | SSTV 436.320 MHz, Robot 36 |
 | `QMR-KWT-2` | QMR-KWT-2 (RS95S) | 67291 | SSTV 436.950 MHz, Robot 36; USP pictures; FM repeater on the same frequency when switched on |
 | `GALAPAGOS` | GALAPAGOS-UTE-SWSU (HC1PX) | 67279 | SSTV 437.050 MHz, Robot 36 |
-| `HYPERVIEW-1G` | HyperView-1G (RS66S) | 61772 | USP pictures 436.540 MHz |
-| `LUCA` | Luca (RS90S) | 67287 | USP pictures 437.180 MHz |
+| `LUCA` | Luca (RS90S) | 67287 | SSTV 437.180 MHz, Robot 36 (on announced days); USP pictures |
+| `JAMX01` | JAMX01 / Jing'an Dream Star (BJ1BJA) | 100470 | SSTV 435.175 MHz, Robot 36 (on announced days, so far mostly over China) |
 | `GEOSCAN-2`, `-4`, `-5` | Geoscan-2/4/5 (RS92S2/4/5) | 64890, 64892, 64891 | pictures as data (Geoscan) 436.160 / 435.335 / 436.660 MHz |
 | `239ALFEROV` | 239Alferov (RS61S) | 64881 | Geoscan pictures 436.270 MHz |
 | `HADES-SA` | HADES-SA / SpinnyONE (SO-127) | 68446 | SSDV 436.875 MHz (GENESIS FSK, 800 or 200 baud) |
@@ -44,10 +44,9 @@ recomputed (`ham_sats.py tidy`). The pages still show the real number.
 
 Frequencies and NORAD numbers come from AMSAT's live lists, the SatNOGS DB and gr-satellites'
 satellite files (checked 29/11/2026, GALAPAGOS and IO-86 on 01/12/2026, the picture-as-data and FM
-satellites on 05/12/2026).
+satellites on 05/12/2026; all again on 26/12/2026).
 
-Not included: **JAMX01** (temporary NORAD number, SSTV frequency differs between AMSAT and SatNOGS),
-**BY70-4** and **Marina** (picture formats not published), **Horizon** and **SilverSat** (re-entered),
+Not included: **BY70-4** and **Marina** (picture formats not published), **Horizon** and **SilverSat** (re-entered),
 and IO-86's SSDV (never in view from Europe). `scripts/satellite.sh list` prints the catalogue.
 
 ### What each pass records

@@ -312,7 +312,7 @@ def check_value(key, raw):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ham_sats
         names = value.upper().replace(',', ' ').split()
-        wrong = [n for n in names if n not in ham_sats.SATS]
+        wrong = [n for n in names if n not in ham_sats.SATS and n not in ham_sats.GONE]
         if wrong:
             raise ValueError('rotator_sats: %s is not a satellite this knows' % ', '.join(wrong))
         value = ' '.join(names)
@@ -323,7 +323,7 @@ def check_value(key, raw):
         for e in value.split():
             k, _, v = e.partition('=')
             name, _, band = k.partition('/')
-            if name.upper() not in ham_sats.SATS:
+            if name.upper() not in ham_sats.SATS and name.upper() not in ham_sats.GONE:
                 raise ValueError('sat_sdrs: %s is not a satellite this knows' % name)
             out.append(name.upper() + ('/' + band.lower() if band else '') + '=' + v)
         value = ' '.join(out)

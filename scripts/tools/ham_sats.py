@@ -44,7 +44,8 @@ separated by spaces, each either plain or with an event's dates:
 SETTING defaults to $SATELLITES. Frequencies and NORAD numbers from AMSAT's live image, FM and
 digipeater lists, ARISS, SatNOGS DB and gr-satellites' SatYAML files (checked 29/11/2026; GALAPAGOS
 and IO-86 01/12/2026, public issue #7; the voice, SSDV and USP downlinks 05/12/2026; checked again
-11/12/2026: NANOZOND-1 re-entered, QMR-KWT-2's FM repeater and SO-131 added); keep them in step
+11/12/2026: NANOZOND-1 re-entered, QMR-KWT-2's FM repeater and SO-131 added; and
+26/12/2026: HYPERVIEW-1G re-entered, JAMX01 and LUCA's SSTV added, UTMN-2's data); keep them in step
 when one changes.
 """
 import datetime as dt
@@ -99,7 +100,7 @@ SATS = {
     'SAKHACUBE':    sat(67290, 'SakhaCube-Cholbon', 'RS18S', sstv(437.350, 'Robot 36'),
                         digital(437.350, 'usp', 'SAKHACUBE-CHOLBON.yml')),
     'UTMN-2':       sat(57203, 'UTMN-2', 'RS27S', sstv(436.125, 'Robot 36'),
-                        digital(435.485, 'usp', 'UTMN-2.yml')),
+                        digital(436.125, 'usp', 'UTMN-2.yml'), digital(435.680, 'usp', 'UTMN-2.yml')),
     'MONITOR-4':    sat(57182, 'Monitor-4', 'RS57S', sstv(436.080, 'Robot 36'),
                         digital(436.080, 'usp', 'MONITOR-4.yml')),
     'MONITOR-3':    sat(57180, 'Monitor-3', 'RS58S', sstv(435.290, 'Robot 36'),
@@ -108,9 +109,12 @@ SATS = {
     'QMR-KWT-2':    sat(67291, 'QMR-KWT-2', 'RS95S', sstv(436.950, 'Robot 36'),
                         digital(436.950, 'usp', 'QMR-KWT-2.yml'),
                         voice(436.950, 'FM repeater, on by schedule')),
-    'HYPERVIEW-1G': sat(61772, 'HyperView-1G', 'RS66S', digital(436.540, 'usp', 'HYPERVIEW-1G.yml')),
-    'LUCA':         sat(67287, 'Luca', 'RS90S', digital(437.180, 'usp', 'Luca.yml')),
+    'LUCA':         sat(67287, 'Luca', 'RS90S', sstv(437.180, 'Robot 36'),
+                        digital(437.180, 'usp', 'Luca.yml')),
     'GALAPAGOS':    sat(67279, 'GALAPAGOS-UTE-SWSU', 'HC1PX', sstv(437.050, 'Robot 36')),
+    # JAMX01 (Jing'an Dream Star, launched 25/08/2026): SSTV on announced days, so far mostly over
+    # China. Six-digit NORAD number, as SO-131 below
+    'JAMX01':       sat(100470, 'JAMX01', 'BJ1BJA', sstv(435.175, 'Robot 36')),
     # Geoscan platform: pictures as JPEG file transfers, 9k6 GFSK
     'GEOSCAN-2':    sat(64890, 'Geoscan-2', 'RS92S2', digital(436.160, 'geoscan', 'Geoscan-2.yml')),
     'GEOSCAN-4':    sat(64892, 'Geoscan-4', 'RS92S4', digital(435.335, 'geoscan', 'Geoscan-4.yml')),
@@ -139,6 +143,7 @@ SATS = {
 # error (an upgrade must not fail on it); they are left out and status() says why
 GONE = {
     'NANOZOND-1': 're-entered on 20/04/2026',
+    'HYPERVIEW-1G': 're-entered on 18/08/2026',
 }
 
 ALPHA5 = 'ABCDEFGHJKLMNPQRSTUVWXYZ'      # Alpha-5 letters (no I, no O) for 100000-339999

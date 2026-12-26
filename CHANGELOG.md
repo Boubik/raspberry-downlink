@@ -1,5 +1,20 @@
 # Changelog
 
+## Raspberry-Downlink v1.17.1 (2026-12-26)
+
+### Changed
+- **The satellite list, checked against AMSAT, SatNOGS DB and CelesTrak:**
+  - **JAMX01** added (SSTV 435.175 MHz, Robot 36, on announced days, so far mostly over China). It now
+    has its permanent NORAD number, 100470. Add it to *Satellites* to record it.
+  - **Luca** also sends SSTV (437.180 MHz, Robot 36): its passes now decode it.
+  - **UTMN-2**'s pictures as data are looked for on 436.125 and 435.680 MHz, not 435.485.
+  - **HyperView-1G** removed: it re-entered on 18/08/2026. A setting that still names it keeps working;
+    the name is left out.
+
+### Fixed
+- A re-entered satellite still named in *Satellites that use it* (rotator) or in the RTL-SDR per
+  satellite setting no longer stops you from saving them.
+
 ## Raspberry-Downlink v1.17.0 (2026-12-24)
 
 ### Added
