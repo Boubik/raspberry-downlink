@@ -16,11 +16,14 @@ image, and a missed start code - the usual state of a recording from a satellite
 The PD mode is chosen per transmission (a pause of 15 s splits them), and a run whose rows do
 not resemble each other is dropped (looks_real): inside a PD picture the pulses sometimes line up
 as a short "Robot 36" run by chance, which gave a picture of noise.
+A Robot 36 picture too weak for that (its single pulses are lost in the noise) is looked for by its
+line rhythm over many lines (sstv_weak.py, v1.19.0); its JSON line says "weak": true.
 Other modes (Robot 72, Martin, Scottie, ...) go to the `sstv` package when it is installed;
 it needs their start code.
 """
 import argparse
 import json
+import os
 import sys
 import wave
 
@@ -302,6 +305,28 @@ def vis_near(f, rate, t, window=1.0):
     return bool((run > 0.85).any())
 
 
+def add_weak(results, x, rate, min_rows):
+    """The pictures sstv_weak.py finds, added where none was decoded well. One found both ways with
+    under half of its pulses keeps the weak decoder's picture, which reads noise better."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sstv_weak
+    except ImportError as e:
+        print('sstv_decode: weak pictures not looked for (%s)' % e, file=sys.stderr)
+        return results
+    for p in sstv_weak.find(x, rate):
+        a, b = p['t0'], p['t0'] + sstv_weak.LINES * sstv_weak.LINE
+        same = [r for r in results if r[0] < b - 2 and r[0] + r[6] > a + 2]
+        if any(r[5] is None or r[5] >= 0.5 for r in same):
+            continue
+        img, rows, share = sstv_weak.decode(x, rate, a)
+        if share < min_rows:
+            continue
+        results = [r for r in results if r not in same]
+        results.append((a, img, 'Robot36', rows, rows >= sstv_weak.LINES - 2, None, b - a, True))
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('audio')
@@ -310,6 +335,7 @@ def main():
     ap.add_argument('--min-rows', type=float, default=0.25, help='smallest share of an image to keep')
     ap.add_argument('--no-fallback', action='store_true',
                     help='only PD and Robot 36: skip the sstv package for other modes (live_sstv.sh)')
+    ap.add_argument('--no-weak', action='store_true', help='skip the search for weak Robot 36 pictures')
     args = ap.parse_args()
 
     try:
@@ -321,7 +347,7 @@ def main():
         return
     x = x - lowpass(x, rate, 300)             # FM's DC offset (Doppler) and hum
     f = frequency_track(x, rate)
-    results = []                               # (start time, image, mode, rows, complete, sync)
+    results = []                               # (start time, image, mode, rows, complete, sync, length[, weak])
     end_s = len(x) / rate
     # PD modes: 20 ms sync per pair of lines; the mode is chosen per transmission, so a pass
     # with PD120 and PD180 pictures gets both
@@ -334,7 +360,8 @@ def main():
             img, n, pairs, first = decode_pd(f, rate, mode, fit, vis_near(f, rate, fit['t0']))
             if n / pairs < args.min_rows:
                 continue
-            results.append((fit['t0'], img, mode, n * 2, n >= pairs - 2, round(fit['good'] / max(1, fit['n']), 2)))
+            results.append((fit['t0'], img, mode, n * 2, n >= pairs - 2, round(fit['good'] / max(1, fit['n']), 2),
+                            fit['n'] * fit['period']))
     # Robot 36: 9 ms sync per line
     starts = find_syncs(f, rate, R36['sync'], min_sep_s=0.12)
     if len(starts) >= 8 and robot36_period_ok(starts) >= 8:
@@ -343,8 +370,11 @@ def main():
             img, n, lines, first = decode_robot36(f, rate, fit, vis_near(f, rate, fit['t0']))
             if n / lines < args.min_rows:
                 continue
-            results.append((fit['t0'], img, 'Robot36', n, n >= lines - 2, round(fit['good'] / max(1, fit['n']), 2)))
+            results.append((fit['t0'], img, 'Robot36', n, n >= lines - 2, round(fit['good'] / max(1, fit['n']), 2),
+                            fit['n'] * fit['period']))
     results = [r for r in results if looks_real(r[1], r[5])]
+    if not args.no_weak:                       # weak Robot 36 pictures (v1.19.0)
+        results = add_weak(results, x, rate, args.min_rows)
     results.sort(key=lambda r: r[0])
     results = [r[1:] for r in results]
     if not results and not args.no_fallback:   # other modes, from their start code
@@ -352,13 +382,14 @@ def main():
             import sstv
             for img in sstv.decode((x * 32767).astype(np.int16), rate):
                 m = str(img.info.get('sstv_mode', '')).replace('Mode.', '')
-                results.append((img.convert('RGB'), m, img.size[1], bool(img.info.get('sstv_complete')), None))
+                results.append((img.convert('RGB'), m, img.size[1], bool(img.info.get('sstv_complete')), None, 0))
         except ImportError:
             pass
-    for i, (img, m, rows, complete, sync) in enumerate(results, 1):
+    for i, (img, m, rows, complete, sync, _, *weak) in enumerate(results, 1):
         name = f'{args.out_prefix}-{i}.png'
         img.save(name)
-        print(json.dumps({'file': name, 'mode': m, 'rows': rows, 'complete': complete, 'sync': sync}))
+        print(json.dumps({'file': name, 'mode': m, 'rows': rows, 'complete': complete, 'sync': sync,
+                          **({'weak': True} if weak else {})}))
 
 
 if __name__ == '__main__':

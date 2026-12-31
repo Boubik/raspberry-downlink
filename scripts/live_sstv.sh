@@ -52,7 +52,7 @@ while [ -f "$INFO_FILE" ]; do
     from=$(( size - WINDOW * RATE * 2 )); [ "$from" -lt 0 ] && from=0
     tail -c +$(( from + 1 )) "$RAW" | head -c $(( size - from )) > "$TMP_DIR/part.raw"
     nice -n 19 ionice -c 3 timeout 120 python3 "$IMAGE_PROC_DIR/sstv_decode.py" "$TMP_DIR/part.raw" "$TMP_DIR/live" \
-      --rate "$RATE" --min-rows 0.03 --no-fallback > "$TMP_DIR/out.txt" 2>> "$DOWNLINK_LOG" &
+      --rate "$RATE" --min-rows 0.03 --no-fallback --no-weak > "$TMP_DIR/out.txt" 2>> "$DOWNLINK_LOG" &
     child=$!
     wait "$child"; child=""
     # the newest picture (sstv_decode.py leaves out false runs made of stray sync pulses)

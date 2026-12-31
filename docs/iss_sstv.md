@@ -32,6 +32,9 @@ the About tab lists them and the Home tab shows the one that is on or next (Seri
   every line's sync pulse instead of relying on the start code (Robot 36 also tells its
   alternating colour lines apart by their separator tone), fits the pulses' timing (which
   straightens the slant from the receiver's clock error), and reads the pixels between them. A
+  picture too weak for that is looked for by its line rhythm over 80 lines at a time (Robot 36,
+  `sstv_weak.py`): it comes out noisy, with the lines that held nothing left as noise. The 70 cm SSTV
+  channel follows the satellite's Doppler shift and is narrow, so less noise gets in. A
   weak pass still gives a picture, and a pass that starts in the middle of a picture gives its
   lower part. Other modes (Robot 72, Martin, Scottie) go to the `sstv` Python package. Pictures
   are `SSTV 1`, `SSTV 2`, … on the pass's page.

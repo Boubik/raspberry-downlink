@@ -1,5 +1,19 @@
 # Changelog
 
+## Raspberry-Downlink v1.19.0 (2026-12-31)
+
+### Added
+- **Weak SSTV pictures are found.** On 31/12 the ISS sent its holiday pictures and the station
+  decoded nothing, though the spectrogram showed them: the decoder needs to recognise single sync
+  pulses, and of that picture's 240 only 9 stood out of the noise. Robot 36 pictures are now also looked for by
+  their line rhythm, over 80 lines at a time. They come out noisy, with little smoothing, so that text stays
+  as sharp as it can.
+
+### Changed
+- **SSTV is recorded with less noise.** Its channel now follows the satellite's Doppler shift and is
+  +/-9 kHz wide instead of +/-20 kHz, for every satellite that sends SSTV. In a simulated pass a picture that gave
+  nothing before now comes out whole. (145.800 MHz, which also carries the crew's voice, stays as it was.)
+
 ## Raspberry-Downlink v1.18.2 (2026-12-31)
 
 ### Fixed

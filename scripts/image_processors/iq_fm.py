@@ -6,7 +6,7 @@
 #
 #   rtl_sdr -s 2381400 -f <ISS MHz - 264.6 kHz> ... - | iq_fm.py OUT.npz CENTER_HZ TARGET_HZ [LIVE.json]
 #                                                     [--extra HZ:AUDIO.raw]... [--iq HZ:IQ.cs16]...
-#                                                     [--doppler DOPPLER.json] > audio
+#                                                     [--doppler DOPPLER.json] [--follow HZ]... > audio
 #
 # stdin   unsigned 8-bit I/Q from rtl_sdr at RATE (2 381 400 S/s = 108 x 22 050: the decimation
 #         steps are whole numbers, and the ISS frequency sits OFFSET (264.6 kHz = RATE / 9) above
@@ -37,6 +37,10 @@
 #         the satellite: its shift is scaled to its own frequency and taken out, so the decoders see
 #         the signal within a few hundred Hz of the middle.
 #
+# --follow HZ (v1.19.0) makes the FM channel on HZ (the target or an --extra one) follow the
+#         satellite with the same table and narrows it to +/-9 kHz before the discriminator, instead of
+#         +/-19.8 kHz with room for the Doppler: 3.4 dB less noise, for SSTV. Needs --doppler.
+#
 # Chain: mix down by OFFSET -> /9 (264.6 kHz) -> /6 (44.1 kHz, +/-22 kHz: the FM signal and
 # the ISS's +/-10 kHz Doppler on 70 cm) -> FM discriminator -> /2 -> DC removed -> 22 050 Hz.
 # Every filter keeps its state between blocks, so the audio has no clicks at block edges.
@@ -58,6 +62,7 @@ FFTS_PER_BLOCK = 8          # spectra averaged per 0.1 s (40 per row)
 BLOCKS_PER_ROW = 5          # a whole-band row every 0.5 s
 ZN, ZHOP = 1024, 512        # ISS channel (44.1 kHz): 43 Hz a point, 50 % overlap
 ZBLOCKS = 2                 # a channel row every 0.2 s
+NARROW = 9000               # Hz, half the width of a followed FM channel (SSTV: 3-5 kHz of deviation)
 LIVE_BLOCKS = 10            # the live panel's file once a second
 
 
@@ -82,6 +87,23 @@ class Decimator:
     return out.astype(buf.dtype, copy=False)
 
 
+class Narrow:
+  """A 44.1 kHz channel narrowed to +/-NARROW, for a signal kept in its middle; with doppler
+  ((times, Hz)) and scale it is brought there first."""
+
+  def __init__(self, doppler=None, scale=1.0):
+    self.lp = Decimator(1, NARROW / 22050, k=96)
+    self.doppler, self.scale, self.phase = doppler, scale, 0.0
+
+  def __call__(self, y, t):
+    if self.doppler is not None and len(y):
+      f = np.interp(t + np.arange(len(y)) / 44100, *self.doppler) * self.scale
+      ph = self.phase - 2 * np.pi * np.cumsum(f) / 44100
+      self.phase = float(ph[-1] % (2 * np.pi))
+      y = (y * np.exp(1j * ph)).astype(np.complex64)
+    return self.lp(y)
+
+
 def write_live(path, wide, zoom, audio):
   def db(a):
     return [round(float(v), 1) for v in 10 * np.log10(a + 1e-12)]
@@ -102,8 +124,9 @@ class Channel:
   """Another FM channel of the recording (--extra): mixer, decimators and discriminator of its
   own, written to a file. near: taken from the 264.6 kHz stage (within +/-40 kHz of the target)."""
 
-  def __init__(self, hz, path, center, target, iq=False, doppler=None):
+  def __init__(self, hz, path, center, target, iq=False, doppler=None, narrow=False):
     self.iq = iq
+    self.narrow = Narrow() if narrow else None       # feed() already follows the satellite
     self.hz = hz
     self.doppler = doppler            # (times, Hz at target) or None
     self.target = target
@@ -144,6 +167,10 @@ class Channel:
       v[0::2], v[1::2] = y.real, y.imag
       self.out.write(np.clip(v * 16384, -32767, 32767).astype('<i2').tobytes())
       return
+    if self.narrow:
+      y = self.narrow(y, t)
+      if not len(y):
+        return
     prev = np.concatenate(([self.last], y[:-1]))
     self.last = y[-1]
     fm = np.angle(y * np.conj(prev)).astype(np.float32) * ((1 << 14) / np.pi)
@@ -153,7 +180,7 @@ class Channel:
 
 def main():
   args = sys.argv[1:]
-  extra, iqs, doppler = [], [], None
+  extra, iqs, follow, doppler = [], [], [], None
   while '--extra' in args:
     i = args.index('--extra')
     extra.append(args[i + 1])
@@ -162,6 +189,10 @@ def main():
     i = args.index('--iq')
     iqs.append(args[i + 1])
     del args[i:i + 2]
+  while '--follow' in args:
+    i = args.index('--follow')
+    follow.append(float(args[i + 1]))
+    del args[i:i + 2]
   if '--doppler' in args:
     i = args.index('--doppler')
     try:
@@ -169,11 +200,11 @@ def main():
       if d:
         doppler = (np.array([p[0] for p in d], float), np.array([p[1] for p in d], float))
     except (OSError, ValueError, IndexError, TypeError):
-      print('iq_fm.py: no Doppler table read, the IQ channels are not corrected', file=sys.stderr)
+      print('iq_fm.py: no Doppler table read, the channels are not corrected', file=sys.stderr)
     del args[i:i + 2]
   if len(args) not in (3, 4):
     sys.exit('usage: iq_fm.py OUT.npz CENTER_HZ TARGET_HZ [LIVE.json] [--extra HZ:AUDIO.raw]... '
-             '[--iq HZ:IQ.cs16]... [--doppler DOPPLER.json]  (u8 I/Q on stdin, audio on stdout)')
+             '[--iq HZ:IQ.cs16]... [--doppler DOPPLER.json] [--follow HZ]...  (u8 I/Q on stdin, audio on stdout)')
   out_file, center, target = args[0], float(args[1]), float(args[2])
   live = args[3] if len(args) == 4 else None
   channels = []
@@ -184,7 +215,8 @@ def main():
     except ValueError:
       continue
     if abs(hz - center) < RATE * 0.45 and path:     # inside the band the dongle sees
-      channels.append(Channel(hz, path, center, target, iq, doppler if iq else None))
+      narrow = not iq and doppler is not None and hz in follow
+      channels.append(Channel(hz, path, center, target, iq, doppler if iq or narrow else None, narrow))
     else:
       print('iq_fm.py: {:.0f} Hz is outside the recorded band, not demodulated'.format(hz), file=sys.stderr)
   AN = 1024                                       # audio FFT (22.05 kHz) for the live panel
@@ -205,6 +237,7 @@ def main():
   last = np.complex64(1)
   scale = (1 << 14) / np.pi                      # rtl_fm's discriminator scale
 
+  narrow = Narrow(doppler) if doppler is not None and target in follow else None
   rows, times, zrows, ztimes = [], [], [], []
   acc, nacc = np.zeros(NFFT, np.float64), 0
   blocks, got, t0 = 0, 0, None        # rows are timed by the samples read (rtl_sdr runs in real
@@ -272,6 +305,8 @@ def main():
       zacc[:], aacc[:] = 0, 0
 
     # FM demodulation of the ISS frequency
+    if narrow:
+      y = narrow(y, now_t)
     if len(y):
       prev = np.concatenate(([last], y[:-1]))
       last = y[-1]

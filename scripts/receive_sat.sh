@@ -229,6 +229,10 @@ mode_text() {
          if (!(k in seen)) { seen[k] = 1; out = out (out == "" ? "" : " · ") k } } END { print out }' <<< "${B_CH[$1]}"
 }
 
+# follows BAND KIND MHZ: an SSTV channel that iq_fm.py should keep on the satellite and narrow (v1.19.0);
+# not one that also carries voice (145.800), whose cleaning expects the full width
+follows() { [ "$2" == "sstv" ] && ! grep -q "^voice $3 " <<< "${B_CH[$1]}"; }
+
 # record_band BAND LIVE_INFO LIVE_FILE: record the band; the anchor's FM audio goes to stdout
 # (also written to its channel file by the caller), the other channels to their files. Nothing
 # else may write to stdout here.
@@ -238,7 +242,10 @@ record_band() {
   mkdir -p "$WORK_DIR/$band"
   while read -r kind mhz proto grsat vf; do
     [ -n "$kind" ] || continue
-    if [ -z "$anchor" ]; then anchor=$mhz; akind=$kind; seen="$seen$mhz "; continue; fi
+    if [ -z "$anchor" ]; then anchor=$mhz; akind=$kind; seen="$seen$mhz "
+      follows "$band" "$kind" "$mhz" && { args="$args --follow $(hz "$mhz")"; dop=1; }
+      continue
+    fi
     if [ "$kind" == "digital" ]; then
       if [ "$proto" != "genesis" ] && ! command -v gr_satellites > /dev/null; then
         log "${LABEL}: its pictures on ${mhz} MHz (${proto}) need gr-satellites (ham_digital: true and the install), left out" "INFO" > /dev/null
@@ -250,6 +257,8 @@ record_band() {
       args="$args --extra $(hz "$mhz"):$(ch_file "$band" "$mhz")"
       seen="$seen$mhz "
     fi
+    # SSTV channels follow the satellite's Doppler, narrower (v1.19.0)
+    follows "$band" "$kind" "$mhz" && { args="$args --follow $(hz "$mhz")"; dop=1; }
   done <<< "${B_CH[$band]}"
   if [ "$akind" == "digital" ]; then             # a data anchor: its samples, no audio
     args="$args --iq $(hz "$anchor"):$(iq_file "$band" "$anchor")"
@@ -258,7 +267,7 @@ record_band() {
   target=$(hz "$anchor")
   center=$((target - 264600))                    # the anchor 264.6 kHz above the tuned centre
   if [ -n "$dop" ]; then
-    # the Doppler shift through the pass, so the data channels follow the satellite
+    # the Doppler shift through the pass, so the data and SSTV channels follow the satellite
     python3 - "$TLE_FILE" "$SAT_NAME" "$LAT" "$LON" "$EPOCH_START" "$CAPTURE_TIME" "$anchor" "$WORK_DIR/$band/doppler.json" "$IMAGE_PROC_DIR" <<'PY' 2>> "$DOWNLINK_LOG"
 import json, sys
 tle, sat, lat, lon, start, cap, mhz, out, proc = sys.argv[1:]

@@ -13,6 +13,9 @@ is missing is skipped, not failed). What it checks:
   freq_offset.py npz  a pass's channel spectra with the ISS's Doppler and a 2.3 kHz error
   ppm.py              learning a correction from three passes of two satellites
   select_best_...py   two overlapping passes: history keeps the satellite that decodes
+  sstv_decode.py      a real, very weak ISS picture (fixtures/iss-robot36-weak.wav, 31/12/2026, Series 36):
+                      only the search for weak pictures finds it, and it finds none in noise
+  iq_fm.py --follow   a signal 9 kHz off by its Doppler: brought to the middle, with less noise
   genesis             a made-up HADES-SA picture through digital_decode.py (needs ssdv)
 
 Exit status 0 when nothing failed.
@@ -237,6 +240,57 @@ def _():
     last = last_json(out)
     assert last.get('pictures', 0) >= 1, 'got %s' % last
     return '%s frames' % last.get('frames')
+
+
+@test('sstv_decode: a real ISS picture lost in noise')
+def _():
+    try:
+        import scipy  # noqa: F401
+        import PIL  # noqa: F401
+    except ImportError:
+        return 'skip: no scipy or Pillow'
+    dec, wav = os.path.join(IP, 'sstv_decode.py'), os.path.join(FIX, 'iss-robot36-weak.wav')
+    assert not run(dec, wav, os.path.join(tmp, 'n'), '--no-fallback', '--no-weak'), 'found without the weak search'
+    out = last_json(run(dec, wav, os.path.join(tmp, 'w'), '--no-fallback'))
+    assert out.get('weak') and out['mode'] == 'Robot36' and out['rows'] >= 90, 'got %s' % out
+    quiet = os.path.join(tmp, 'noise.raw')
+    np.random.default_rng(4).normal(0, 6000, 60 * 11025).astype('<i2').tofile(quiet)
+    out = run(dec, quiet, os.path.join(tmp, 'q'), '--no-fallback')
+    assert not out, 'a picture in noise: %s' % out
+    return 'picture found, %s lines' % last_json(run(dec, wav, os.path.join(tmp, 'w'), '--no-fallback'))['rows']
+
+
+@test('iq_fm --follow: a weak channel follows the Doppler, with less noise')
+def _():
+    try:
+        import scipy  # noqa: F401
+    except ImportError:
+        return 'skip: no scipy'
+    fs, secs, centre, hz, shift = 2381400, 4, 437560400, 437550000, 9000.0
+    rng = np.random.default_rng(6)
+    n = fs * secs
+    t = np.arange(n) / fs
+    # a 1900 Hz tone, 3 kHz deviation, 2 dB over the noise of 44.1 kHz
+    sig = 0.04 * np.sqrt(2) * 10 ** (2 / 20) * np.sqrt(44100 / fs) * np.exp(
+        1j * (2 * np.pi * (hz + shift - centre) * t - 3000 / 1900 * np.cos(2 * np.pi * 1900 * t)))
+    iq = np.empty(2 * n, np.float32)
+    iq[0::2] = sig.real + rng.normal(0, 0.04, n)
+    iq[1::2] = sig.imag + rng.normal(0, 0.04, n)
+    data = np.clip(np.round(iq * 127.5 + 127.5), 0, 255).astype(np.uint8).tobytes()
+    dop = os.path.join(tmp, 'dop.json')
+    json.dump([[time.time() - 100, shift], [time.time() + 900, shift]], open(dop, 'w'))
+    snr = {}
+    for name, more in (('wide', []), ('follow', ['--doppler', dop, '--follow', str(hz)])):
+        raw = os.path.join(tmp, name + '.raw')
+        p = subprocess.run([sys.executable, '-I', os.path.join(IP, 'iq_fm.py'), os.path.join(tmp, name + '.npz'), str(centre),
+                            '437825000', '--extra', '%d:%s' % (hz, raw)] + more, input=data, capture_output=True)
+        assert p.returncode == 0, p.stderr.decode()[-300:]
+        a = np.fromfile(raw, '<i2')[22050:3 * 22050].astype(float)
+        f = np.abs(np.fft.rfft(a * np.hanning(len(a)))) ** 2
+        k = 1900 * len(a) // 22050
+        snr[name] = 10 * np.log10(f[k - 3:k + 4].sum() / f[1000 * len(a) // 22050:2500 * len(a) // 22050].sum())
+    assert snr['follow'] > snr['wide'] + 2, '%s' % snr
+    return 'tone %.1f dB, was %.1f dB' % (snr['follow'], snr['wide'])
 
 
 shutil.rmtree(tmp, ignore_errors=True)

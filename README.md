@@ -99,6 +99,14 @@ graph, also when it gave nothing.
 ## What is new
 
 <details open>
+<summary><b>1.19: weak SSTV pictures</b></summary>
+
+- SSTV pictures that were lost in the noise are now found by their line rhythm.
+- SSTV is recorded with less noise: its channel follows the satellite's Doppler shift and is narrower.
+
+</details>
+
+<details>
 <summary><b>1.18: the rotator follows both passes</b></summary>
 
 - The install works where sudo asks for a password, as on a Debian PC (1.18.2).
