@@ -2,7 +2,7 @@
 
 {#
   About tab (/about): the station and its software at the top (version, the update check's result
-  `update` from Lib\Update, credits), then the ISS (its radio and the year's ARISS SSTV events,
+  `update` from Lib\Update, credits), then the ISS (its radio and the ARISS SSTV events,
   AboutController::ISS_EVENTS), the antenna calculators, the changes and the sources.
   CSS: public/assets/css/about.css.
 #}
@@ -120,7 +120,7 @@
     <p class="mi-note">{{ lang['iss_n_radio']|default('The Service Module radio that sends the SSTV pictures was out from November 2025; ARISS has been testing it since, with APRS on 437.825 MHz.') }}</p>
   </section>
 </div>
-<h3 class="mi-h3">{{ lang['iss_events']|default('SSTV events this year') }}</h3>
+<h3 class="mi-h3">{{ lang['iss_events']|default('SSTV events') }}</h3>
 <ol class="mi-list">
   {% for e in iss.events %}
     <li class="{{ e.past ? 'st-retired' : 'st-planned' }}">
@@ -133,7 +133,7 @@
     </li>
   {% endfor %}
 </ol>
-<p class="mi-note"><i class="fas fa-info-circle"></i> {{ lang['iss_next']|default('The next event is not announced yet. ARISS announces them a few weeks ahead on ariss.org and its social media; every ISS pass is decoded for SSTV, so there is nothing to set.') }}</p>
+<p class="mi-note"><i class="fas fa-info-circle"></i> {% if not iss.event_ahead %}{{ lang['iss_next']|default('The next event is not announced yet. ARISS announces them a few weeks ahead on ariss.org and its social media.') }} {% endif %}{{ lang['iss_every']|default('Every ISS pass is decoded for SSTV, so there is nothing to set.') }}</p>
 </section>
 {% endif %}
 

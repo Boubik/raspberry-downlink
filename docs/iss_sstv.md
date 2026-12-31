@@ -23,7 +23,8 @@ dongle (only one RTL-SDR) a pass records 70 cm only. Without `rtl_sdr` or scipy 
 a series of twelve, one every few minutes. Every ISS pass is decoded for SSTV, so nothing needs to
 be set for an event; outside events the SSTV channel just holds nothing. ARISS announces events on
 [ariss.org](https://www.ariss.org/) and the [ARISS SSTV blog](https://ariss-sstv.blogspot.com/);
-the About tab lists the year's events and the Home tab shows the next one.
+the About tab lists them and the Home tab shows the one that is on or next (Series 36, 31/12/2026 to
+08/01/2027, 437.550 MHz, Robot 36).
 
 ## Decoding
 

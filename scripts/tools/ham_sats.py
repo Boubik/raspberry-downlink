@@ -45,8 +45,8 @@ SETTING defaults to $SATELLITES. Frequencies and NORAD numbers from AMSAT's live
 digipeater lists, ARISS, SatNOGS DB and gr-satellites' SatYAML files (checked 29/11/2026; GALAPAGOS
 and IO-86 01/12/2026, public issue #7; the voice, SSDV and USP downlinks 05/12/2026; checked again
 11/12/2026: NANOZOND-1 re-entered, QMR-KWT-2's FM repeater and SO-131 added; and
-26/12/2026: HYPERVIEW-1G re-entered, JAMX01 and LUCA's SSTV added, UTMN-2's data); keep them in step
-when one changes.
+26/12/2026: HYPERVIEW-1G re-entered, JAMX01 and LUCA's SSTV added, UTMN-2's data; 31/12/2026: no change); keep
+them in step when one changes.
 """
 import datetime as dt
 import json

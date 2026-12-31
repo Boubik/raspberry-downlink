@@ -1,5 +1,14 @@
 # Changelog
 
+## Raspberry-Downlink v1.18.1 (2026-12-31)
+
+### Changed
+- **The ISS's holiday SSTV event** (ARISS Series 36, 31/12/2026 to 08/01/2027, 437.550 MHz, Robot 36) is
+  on the Home tab and in About > ISS. Nothing to set: every ISS pass is decoded for SSTV.
+- About > ISS no longer says that the next event is not announced while one is on or coming, and its list
+  no longer says "this year", as it goes on over the new year.
+- The satellites checked again with SatNOGS DB and AMSAT: all still in orbit, no frequency changed.
+
 ## Raspberry-Downlink v1.18.0 (2026-12-31)
 
 ### Changed

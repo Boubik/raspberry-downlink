@@ -2,7 +2,7 @@
 
 # About tab (/about; menu "About"): at the top the station and its software (installed version, the
 # update check's result from Lib\Update, credits), then the ISS when iss_sstv is on: its card, its
-# amateur radio and the year's ARISS SSTV events (ISS / ISS_EVENTS / ISS_SOURCES), the antenna
+# amateur radio and the ARISS SSTV events (ISS / ISS_EVENTS / ISS_SOURCES), the antenna
 # calculators, the changes and the sources. Update ISS_EVENTS (and CHECKED) when ARISS announces
 # an event.
 
@@ -12,18 +12,19 @@ use Lib\View;
 
 class AboutController extends \Lib\Controller {
   # when the facts below were last checked against the sources
-  const CHECKED = '2026-12-11';
+  const CHECKED = '2026-12-31';
 
   # the ISS (iss_sstv)
   const ISS = array('name' => 'International Space Station', 'short' => 'ISS', 'launch' => '1998-11-20',
                     'crewed' => '2000-11-02', 'site' => 'Baikonur', 'cospar' => '1998-067A', 'norad' => 25544);
-  # ARISS SSTV events of the year: dates, frequency (MHz), mode; 'note' = a language key
+  # ARISS SSTV events, the past year's and the coming ones: dates, frequency (MHz), mode; 'note' = a language key
   const ISS_EVENTS = array(
     array('name' => 'Series 31', 'from' => '2026-04-10', 'to' => '2026-04-14', 'freq' => '437.550', 'mode' => 'Robot 36'),
     array('name' => 'Series 32', 'from' => '2026-05-08', 'to' => '2026-05-12', 'freq' => '437.550', 'mode' => 'Robot 36'),
     array('name' => 'Series 33', 'from' => '2026-10-02', 'to' => '2026-10-06', 'freq' => '437.550', 'mode' => 'Robot 36'),
     array('name' => 'Series 34', 'from' => '2026-10-22', 'to' => '2026-10-26', 'freq' => '437.550', 'mode' => 'Robot 36'),
     array('name' => 'Series 35', 'from' => '2026-11-09', 'to' => '2026-11-16', 'freq' => '437.550', 'mode' => 'Robot 36'),
+    array('name' => 'Series 36', 'from' => '2026-12-31', 'to' => '2027-01-08', 'freq' => '437.550', 'mode' => 'Robot 36'),
   );
   # credits for the Antennas tab's formulas (antennas.js), listed under the tab and in Sources
   const ANT_SOURCES = array(
@@ -33,6 +34,7 @@ class AboutController extends \Lib\Controller {
   );
 
   const ISS_SOURCES = array(
+    array('ARISS: upcoming SSTV events', 'https://www.ariss.org/upcoming-sstv-events.html'),
     array('ARISS: current status of ISS stations', 'https://www.ariss.org/current-status-of-iss-stations.HTML'),
     array('AMSAT: amateur radio on the ISS', 'https://www.amsat.org/amateur-radio-on-the-iss/'),
     array('AMSAT News Service: ARISS SSTV Series 31 and 32', 'https://www.amsat.org/?p=64506'),
@@ -53,6 +55,8 @@ class AboutController extends \Lib\Controller {
           return array_merge($e, array('from_ts' => strtotime($e['from'] . ' 12:00'), 'to_ts' => strtotime($e['to'] . ' 12:00'),
                                        'past' => strtotime($e['to'] . ' 23:59') < $now));
         }, self::ISS_EVENTS),
+        # an event on now or announced: the note below the list doesn't say that none is
+        'event_ahead' => (bool) array_filter(self::ISS_EVENTS, function ($e) use ($now) { return strtotime($e['to'] . ' 23:59') >= $now; }),
         'freq' => '437.550 / 145.800',
         'sources' => self::ISS_SOURCES,
       ));

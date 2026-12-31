@@ -101,6 +101,7 @@ graph, also when it gave nothing.
 <details open>
 <summary><b>1.18: the rotator follows both passes</b></summary>
 
+- The ISS's holiday SSTV event (31/12/2026 to 08/01/2027) on the Home and About tabs (1.18.1).
 - Two passes in a row that share less than a minute both get the antenna rotator: it follows the first
   to its end, then turns to the second. Longer overlaps still go to the higher pass.
 

@@ -8,7 +8,7 @@ filter for FM voice and repeaters, and data decoders for pictures sent as packet
 
 ## The satellites
 
-Checked 26/12/2026 against AMSAT's live lists, SatNOGS DB and CelesTrak. Nanozond-1 and HyperView-1G
+Checked 31/12/2026 against AMSAT's live lists, SatNOGS DB and CelesTrak. Nanozond-1 and HyperView-1G
 were taken out (they re-entered on 20/04/2026 and 18/08/2026); a station whose setting still names
 one is not refused, the name is just left out.
 
