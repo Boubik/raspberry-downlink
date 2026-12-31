@@ -1,5 +1,13 @@
 # Changelog
 
+## Raspberry-Downlink v1.18.2 (2026-12-31)
+
+### Fixed
+- **The install where sudo asks for a password.** It stopped at Ansible with *sudo: a password is
+  required* (Debian on a PC or in WSL; Raspberry Pi OS usually doesn't ask). It now asks for the password once, at the
+  start, and hands it to Ansible without writing it anywhere. Where sudo needs no password nothing changes.
+- The verification tool no longer misses `/srv/audio/meteor`, a folder that is Raspberry-SatWX's.
+
 ## Raspberry-Downlink v1.18.1 (2026-12-31)
 
 ### Changed
