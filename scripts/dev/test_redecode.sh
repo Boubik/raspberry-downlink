@@ -48,7 +48,7 @@ printf '#!/bin/sh\n' > "$t/bin/gr_satellites"; chmod +x "$t/bin/gr_satellites"; 
 web() { echo "$2" | "$r" --web "$1"; }
 row() { sqlite3 "$t/db" "SELECT sat_type, img_count, decoded FROM decoded_passes WHERE id = 7"; }
 
-"$r" | grep -q "1  $b .*sstv 437.550 " || fail "the list: $("$r")"
+list=$("$r"); grep -q "1  $b .*sstv 437.550 " <<< "$list" || fail "the list: $list"
 web status 7 | grep -q '"can": \["sstv 437.550"\], "running": 0' || fail "status: $(web status 7)"
 web status 8 | grep -q '"can": \[\]' || fail "NO-44 has no SSTV or data: $(web status 8)"
 web start 8 | grep -q '"error": "none"' || fail "start without a recording"

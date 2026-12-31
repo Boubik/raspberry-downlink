@@ -100,7 +100,7 @@ class AdminController extends \Lib\Controller {
   private function stationRun($script, $what, $input = '') {
     $proc = proc_open($this->stationCmd($script, $what), [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     if (!is_resource($proc)) { return [null, 1]; }
-    fwrite($pipes[0], $input);
+    @fwrite($pipes[0], $input);      # a script that stopped before reading it: its exit code tells
     fclose($pipes[0]);
     $out = stream_get_contents($pipes[1]);
     $err = stream_get_contents($pipes[2]);
