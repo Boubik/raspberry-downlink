@@ -99,6 +99,14 @@ graph, also when it gave nothing.
 ## What is new
 
 <details open>
+<summary><b>1.18: the rotator follows both passes</b></summary>
+
+- Two passes in a row that share less than a minute both get the antenna rotator: it follows the first
+  to its end, then turns to the second. Longer overlaps still go to the higher pass.
+
+</details>
+
+<details>
 <summary><b>1.17: choose the satellites that turn the rotator</b></summary>
 
 - A list of satellites that use the rotator; the others record without turning it.

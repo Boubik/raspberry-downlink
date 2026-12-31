@@ -764,7 +764,7 @@ Satellites and modes checked again (AMSAT's live lists, SatNOGS DB, ARISS, WMO O
   `SO-50`, …), a band (`2m`, `70cm`) or `ISS-VOICE` for the ISS's 2 m voice recording; a
   satellite's own entry wins over its band's. Empty (the default) keeps `iss_sstv_gain` for all,
   as before. The gain used goes in the log line "Recording …", on the capture and in the pass plan
-  on the Passes page and the Satellites tab ([how](docs/ham_sats.md#gain-per-satellite-or-band)).
+  on the Passes page and the Satellites tab ([how](docs/ham_sats.md#gain)).
 - **Screenshots of the Home tab** in the README and [the screenshots page](docs/webpanel_screenshots.md).
 
 ## Raspberry-Downlink v2.15.0 (2026-12-06)
