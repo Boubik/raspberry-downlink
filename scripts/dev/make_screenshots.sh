@@ -76,6 +76,7 @@ const [base, out, exe] = process.argv.slice(2);
     }
     await p.goto(base + opts.url);
     await p.waitForTimeout(opts.wait || 2500);
+    await p.addStyleTag({ content: '#redecode { display: none !important; }' });   // the admin's button: show what visitors see
     if (opts.before) { await opts.before(p); }
     await p.screenshot({ path: `${out}/${opts.name}.jpg`, type: 'jpeg', quality: 82, fullPage: !!opts.full });
     console.log('  ' + opts.name);

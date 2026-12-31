@@ -42,6 +42,7 @@ class CapturesController extends \Lib\Controller {
 
     $args = array_merge($args, array('page' => 'capture', 'capture' => $capture,
                                      'pass_id' => (int)($pass_id ?? 0),
+                                     'is_admin' => \Lib\Security::isAdmin(),     # the "Decode again" button
                                      'like_counts' => $likes->counts($pass_id ?? 0),
                                      'liked' => $likes->mine($pass_id ?? 0)));
 

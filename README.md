@@ -99,6 +99,14 @@ graph, also when it gave nothing.
 ## What is new
 
 <details open>
+<summary><b>1.20: decode a pass again from its page</b></summary>
+
+- Signed in as the admin, a capture's page has a "Decode again" button: it runs the pass's saved
+  recordings through the decoders again and updates the site.
+
+</details>
+
+<details>
 <summary><b>1.19: weak SSTV pictures</b></summary>
 
 - SSTV pictures that were lost in the noise are now found by their line rhythm.

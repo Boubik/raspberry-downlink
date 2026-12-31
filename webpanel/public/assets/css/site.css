@@ -413,3 +413,15 @@ html[data-theme="dark"] .voice-kind { color: #f0a85a; }
 @keyframes like-pop { 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 .cap-likes i { color: #ff6b93; }
 @media (prefers-reduced-motion: reduce) { .like-btn.pop i { animation: none; } }
+
+/* "Decode again" on a capture's page, admin only (redecode.js) */
+.redecode { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+.redecode[hidden] { display: none; }
+.redecode-btn { font: inherit; font-size: .9rem; color: inherit; background: none; border: 1px solid var(--pl-line);
+  border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.redecode-btn:hover:not(:disabled) { border-color: var(--accent); }
+.redecode-btn:disabled { opacity: .55; cursor: default; }
+.redecode.is-busy .redecode-btn i { animation: redecode-spin 1.4s linear infinite; }
+.redecode-msg { flex: 1 1 260px; font-size: .85rem; color: var(--pl-dim); }
+@keyframes redecode-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .redecode.is-busy .redecode-btn i { animation: none; } }

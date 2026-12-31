@@ -49,6 +49,21 @@
   </div>
 </div>
 
+{% if is_admin and pass_id %}
+<div class="redecode" id="redecode" hidden data-pass="{{ pass_id }}" data-csrf="{{ csrf_token }}"
+     data-t-hint="{{ lang['rd_hint']|default('Runs what was saved of this pass through the decoders again: {what}. Its pictures are replaced only by a result at least as good.')|e('html_attr') }}"
+     data-t-none="{{ lang['rd_none']|default('Nothing is saved from this pass to decode again.')|e('html_attr') }}"
+     data-t-running="{{ lang['rd_running']|default('Decoding again. This can take a few minutes; you can leave the page.')|e('html_attr') }}"
+     data-t-busy="{{ lang['rd_busy']|default('Another pass is being decoded again: wait for it to finish.')|e('html_attr') }}"
+     data-t-recording="{{ lang['rd_recording']|default('A pass is being recorded now: try again when it has finished.')|e('html_attr') }}"
+     data-t-done="{{ lang['rd_done']|default('Decoded again at {t}: SSTV pictures {s}, pictures from data {d}, data frames {f}.')|e('html_attr') }}"
+     data-t-kept="{{ lang['rd_kept']|default('The earlier result was better, so it stays.')|e('html_attr') }}"
+     data-t-fail="{{ lang['rd_fail']|default('That did not work. The Live log may say why.')|e('html_attr') }}"
+     data-t-data="{{ lang['rd_data']|default('data')|e('html_attr') }}">
+  <button type="button" class="redecode-btn"><i class="fas fa-redo" aria-hidden="true"></i> {{ lang['rd_btn']|default('Decode again') }}</button>
+  <span class="redecode-msg" role="status"></span>
+</div>
+{% endif %}
 {% if info.sat_name|default('ISS') != 'ISS' %}
 <p class="sstv-note ham-note"><i class="fas fa-satellite"></i> {{ (lang['ham_note']|default('{sat} is an amateur radio satellite. What it sends (SSTV or pictures as data, APRS, an FM repeater) is switched on by its operators, often for events announced on the Libre Space community forum and in AMSAT\'s news.'))|replace({'{sat}': info.sat_name})|e }}
   <a href="https://community.libre.space/" target="_blank" rel="noopener">Libre Space</a></p>
@@ -195,5 +210,6 @@
 {% block js_includes %}
   <script src="{{ asset('/assets/js/viewer.js') }}"></script>
   <script src="{{ asset('/assets/js/likes.js') }}"></script>
+  {% if is_admin and pass_id %}<script src="{{ asset('/assets/js/redecode.js') }}"></script>{% endif %}
   {% if capture.voices %}<script src="{{ asset('/assets/js/voice.js') }}"></script>{% endif %}
 {% endblock %}

@@ -540,20 +540,7 @@ band_spectrogram() {
   log "Spectrogram of the $(band_label "$band") band saved (with full-resolution pictures)" "INFO"
 }
 
-# sstv_add BAND: sstv_decode.py's lines on stdin to the pass's pictures, numbered on from N_SSTV
-sstv_add() {
-  local line png info
-  while read -r line; do
-    [ -n "$line" ] || continue
-    png=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["file"])' "$line" 2>/dev/null)
-    [ -f "$png" ] || continue
-    info=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["mode"], d["rows"], "rows", "complete" if d["complete"] else "partial")' "$line")
-    N_SSTV=$((N_SSTV + 1))
-    $CONVERT "$png" -quality 95 "${IMAGE_FILE_BASE}-SSTV_${N_SSTV}.jpg" >> "$DOWNLINK_LOG" 2>&1
-    "$IMAGE_PROC_DIR/thumbnail.sh" 300 "${IMAGE_FILE_BASE}-SSTV_${N_SSTV}.jpg" "${IMAGE_THUMB_BASE}-SSTV_${N_SSTV}.jpg" >> "$DOWNLINK_LOG" 2>&1
-    log "SSTV picture ${N_SSTV} ($(band_label "$1")): ${info}" "INFO"
-  done
-}
+. "$SCRIPTS_DIR/sstv_add.sh"            # sstv_add (shared with redecode.sh)
 
 # voice_channel RAW MHZ FILE: FM voice, the talking kept (voice_clean.py); FILE voice or repeater
 voice_channel() {
@@ -572,7 +559,7 @@ voice_channel() {
   fi
 }
 
-. "$SCRIPTS_DIR/digital_channel.sh"     # digital_channel (shared with redecode_digital.sh)
+. "$SCRIPTS_DIR/digital_channel.sh"     # digital_channel (shared with redecode.sh)
 
 # freq_check BAND: where the satellite's signal sat in the band's anchor channel (freq_offset.py),
 # kept per RTL-SDR so its frequency correction is learned (ppm.py, v1.9.0)
@@ -600,7 +587,7 @@ for band in $MAIN_BAND $OTHER_BAND; do
         f=$(ch_file "$band" "$mhz")
         [ -s "$f" ] || continue
         log "Decoding SSTV ($(band_label "$band"), ${mhz} MHz)" "INFO"
-        sstv_add "$band" < <(nice -n 10 python3 "$IMAGE_PROC_DIR/sstv_decode.py" "$f" "$WORK_DIR/sstv-${mhz}" --rate $RATE 2>> "$DOWNLINK_LOG") ;;
+        sstv_add "$(band_label "$band")" < <(nice -n 10 python3 "$IMAGE_PROC_DIR/sstv_decode.py" "$f" "$WORK_DIR/sstv-${mhz}" --rate $RATE 2>> "$DOWNLINK_LOG") ;;
       aprs)
         f=$(ch_file "$band" "$mhz")
         APRS_MHZ=${APRS_MHZ:-$mhz}
@@ -622,7 +609,7 @@ for band in $MAIN_BAND $OTHER_BAND; do
         f=$(iq_file "$band" "$mhz")
         [ -s "$f" ] || continue
         digital_channel "$f" "$mhz" "$proto" "$grsat"
-        # the raw signal, for decoding again later (keep_data_recordings, redecode_digital.sh)
+        # the raw signal, for decoding again later (keep_data_recordings, redecode.sh)
         if [ "${KEEP_DATA_RECORDINGS:-0}" -gt 0 ]; then
           mkdir -p "$SAT_AUDIO_DIR"
           mv "$f" "${AUDIO_FILE_BASE}-${mhz}.cs16" 2>> "$DOWNLINK_LOG" || rm -f "$f"

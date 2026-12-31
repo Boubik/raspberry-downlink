@@ -215,7 +215,7 @@ Run them on the Pi as your normal user (not with `sudo`).
 | See the scheduled passes (local time) | `atq \| sort -k6,6n -k3,3M -k4,4n -k5,5` |
 | Download orbits and reschedule now | `./scripts/schedule.sh -t` (`-x` redoes the whole schedule) |
 | Check whether your satellites are still on the air | `./scripts/sat_status.sh` |
-| Decode a pass's data signal again | `./scripts/redecode_digital.sh` to list them, then `./scripts/redecode_digital.sh 1` |
+| Decode a pass again (SSTV and data) | the "Decode again" button on the capture's page when signed in, or `./scripts/redecode.sh` to list them, then `./scripts/redecode.sh 1` |
 | Move the antenna rotator by hand | `./scripts/rotator.sh goto 180 45`, `park`, `stop`, `status` ([how](rotator.md)) |
 | Redraw the amateur daily maps | `./scripts/amateur_day.sh --all` |
 | Check the receiver's drivers | `./scripts/tools/verification_tool/verification.sh quick` |
@@ -249,7 +249,7 @@ the web panel: it saves to the same `settings.local.yml` and applies most settin
 | `auto_ppm`, `sdr_ppm` | true, "" | Learn each RTL-SDR's frequency correction from the passes; or fix it (`70cm=-5`, `00000002=-5`) ([below](#frequency-correction)) |
 | `clash_rule` | history | Two overlapping passes on one RTL-SDR: `history` keeps the one more likely to decode, `elevation` the higher |
 | `satnogs_upload`, `callsign` | false, "" | Send the decoded data frames to the SatNOGS DB ([below](#sharing-frames-with-satnogs)) |
-| `keep_data_recordings` | 3 | How many passes per satellite keep their data channels' raw signal, for `scripts/redecode_digital.sh` (0 = none) |
+| `keep_data_recordings` | 3 | How many passes per satellite keep their data channels' raw signal, for "Decode again" on the capture's page (0 = none) |
 | `delete_older_than_n` | 30 | Captures older than this many days are deleted |
 | `storage` | sd | What the Pi runs from: `sd` records on a RAM disk to spare the SD card |
 | `maintenance_reboot`, `maintenance_hour` | never, 3 | Reboot now and then in a gap between passes |

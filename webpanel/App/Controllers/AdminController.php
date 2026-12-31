@@ -337,6 +337,20 @@ class AdminController extends \Lib\Controller {
     View::renderTemplate('Admin/rotator.html', $args);
   }
 
+  # The "Decode again" button on a capture's page (v1.20.0, assets/js/redecode.js): GET ?pass_id=N
+  # answers what can be decoded and how the last run went, POST pass_id with the page's token starts
+  # one. scripts/redecode.sh --web status|start as the station user (sudo rule 030_www-data-switch).
+  public function redecodeAction($args) {
+    $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+    $id = $post ? ($_POST['pass_id'] ?? '') : ($args['pass_id'] ?? '');
+    if (!is_string($id) || !preg_match('/^[0-9]{1,10}$/', $id) || ($post && !$this->postOk())) {
+      http_response_code(400);
+      $this->rotJson(['ok' => false, 'error' => 'bad_request']);
+    }
+    list($res, $code) = $this->stationRun('redecode.sh', $post ? '--web start' : '--web status', $id . "\n");
+    $this->rotJson(is_array($res) ? $res : ['ok' => false, 'error' => 'fail']);
+  }
+
   private function rotJson($data) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');

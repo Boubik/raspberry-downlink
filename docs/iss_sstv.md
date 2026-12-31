@@ -107,5 +107,6 @@ with someone talking are kept, noise-filtered, and the pass's page gets a player
   the SAWbird NOAA) blocks both ISS bands.
 - **Doppler:** up to about ±3.5 kHz on 2 m and ±10 kHz on 70 cm; the channels are wide enough.
 - **Gain:** `sdr_gains` per band (`70cm=30 2m=max`) or `sat_gains` (`ISS=36`); see [gain](gain.md).
-- **Decode a recording again:** `python3 scripts/image_processors/sstv_decode.py
+- **Decode a recording again:** the "Decode again" button on the capture's page (signed in as the admin;
+  v1.20.0), or `scripts/redecode.sh`, which lists the kept passes. To try a file without touching the site, `python3 scripts/image_processors/sstv_decode.py
   /srv/audio/amateur/ISS/ISS-<date>-437.550.wav /tmp/sstv` writes `/tmp/sstv-1.png`, `-2.png`, …

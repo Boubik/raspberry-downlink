@@ -1,5 +1,19 @@
 # Changelog
 
+## Raspberry-Downlink v1.20.0 (2026-12-31)
+
+### Added
+- **Decode again, on each capture's page.** When you are signed in as the admin, the page has a button
+  that runs what was saved of the pass through the decoders again: the SSTV channels' audio
+  (`keep_recordings`) and the raw signal of the channels with pictures and telemetry sent as data
+  (`keep_data_recordings`). The site is updated by itself. Pictures are replaced only by a result at
+  least as good. Visitors don't see it, and it waits while a pass is being recorded.
+- `scripts/redecode.sh` does the same from the command line. `redecode_digital.sh` is now its data-only form.
+
+### Fixed
+- A pass whose data was decoded again counted as the newest for `keep_recordings`, so a newer pass
+  could lose its recording early.
+
 ## Raspberry-Downlink v1.19.0 (2026-12-31)
 
 ### Added

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by receive_sat.sh and redecode_digital.sh (v1.8.0): decodes one data channel.
+# Sourced by receive_sat.sh and redecode.sh (v1.8.0): decodes one data channel.
 #
 # digital_channel IQ MHZ PROTO SATYAML: pictures and telemetry sent as data, from a channel's raw
 # signal (44 100 S/s complex int16, iq_fm.py --iq). Needs LABEL, WORK_DIR, IMAGE_FILE_BASE,
