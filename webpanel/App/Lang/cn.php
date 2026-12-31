@@ -1098,6 +1098,7 @@ return array(
   "rot_peer_none" => "未共用：未设置另一个项目的地址（管理 > 设置，天线转台）。",
   "rot_coming" => "即将到来的过境",
   "rot_use_track" => "跟踪",
+  "rot_use_after" => "{sat} 结束后跟踪",
   "rot_use_clash" => "否：{sat} 更高",
   "rot_use_off" => "否：不在其卫星列表中",
   "rot_none" => "未来 36 小时内没有过境。",

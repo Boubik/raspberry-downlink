@@ -1098,6 +1098,7 @@ return array(
   "rot_peer_none" => "No compartido: no hay dirección del otro proyecto (Admin > Ajustes, Rotor de antena).",
   "rot_coming" => "Próximos pases",
   "rot_use_track" => "Lo sigue",
+  "rot_use_after" => "Lo sigue cuando termina {sat}",
   "rot_use_clash" => "No: {sat} es más alto",
   "rot_use_off" => "No: no está en su lista de satélites",
   "rot_none" => "Ningún pase en las próximas 36 horas.",

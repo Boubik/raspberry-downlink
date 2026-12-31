@@ -1,5 +1,14 @@
 # Changelog
 
+## Raspberry-Downlink v1.18.0 (2026-12-31)
+
+### Changed
+- **The rotator follows both of two passes that share less than a minute** (public discussion #15).
+  Until now the lower one got no rotator at all, even for a few seconds' overlap. Now it follows the
+  first pass to its end, then turns to the second. Admin > Rotator shows it. Longer overlaps
+  still go to the higher pass. With a rotator shared with Raspberry-SatWX, passes of the two projects
+  do this once both have the new rule.
+
 ## Raspberry-Downlink v1.17.1 (2026-12-26)
 
 ### Changed

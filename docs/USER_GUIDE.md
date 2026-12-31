@@ -141,7 +141,7 @@ and lists the coming passes it will follow; the Passes page shows a small sky wh
 To turn it only for some
 satellites, list them in *Satellites that use it* (`rotator_sats`, e.g. `SO-50 AO-123`); the others
 record without it. One rotator can be shared with Raspberry-SatWX, on this computer or another: when passes overlap, the
-higher one gets it. Settings in Admin > Settings, *Antenna rotator*; the whole story, and the
+higher one gets it (both do when they share less than a minute). Settings in Admin > Settings, *Antenna rotator*; the whole story, and the
 commands, in [rotator.md](rotator.md).
 
 ## Backups, alerts and a full disk

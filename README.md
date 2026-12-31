@@ -112,7 +112,7 @@ graph, also when it gave nothing.
 <summary><b>1.16: an antenna rotator</b></summary>
 
 - With a rotator (any one Hamlib drives) the antenna turns to every pass, follows the satellite and parks.
-- One rotator can be shared with Raspberry-SatWX, on one computer or two: the higher pass gets it.
+- One rotator can be shared with Raspberry-SatWX, on one computer or two: the higher pass gets it, and both do when they share less than a minute.
 - Admin > Rotator moves it by hand; the Passes page shows where it points during a pass.
 
 </details>
