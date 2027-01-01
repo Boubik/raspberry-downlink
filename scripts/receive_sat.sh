@@ -166,7 +166,7 @@ prepare_band() {
   return 0
 }
 
-hz() { awk -v f="$1" 'BEGIN { printf "%.0f", f * 1e6 }'; }
+hz() { LC_ALL=C awk -v f="$1" 'BEGIN { printf "%.0f", f * 1e6 }'; }
 ch_file() { echo "$WORK_DIR/$1/ch-$2.raw"; }       # BAND MHZ: a channel's FM audio
 iq_file() { echo "$WORK_DIR/$1/iq-$2.cs16"; }      # BAND MHZ: a data channel's samples
 

@@ -186,9 +186,10 @@ sat_gain() {
     d=$(sdr_gain "$3" "$([ "$band" == 2M ] && echo 2m || echo 70cm)")
     [ -n "$d" ] && g=$d
   fi
-  awk -v g="${g:-${DEFAULT_GAIN:-40}}" 'BEGIN { if (g < 0) g = 0; if (g > 50) g = 50; print g + 0 }'
+  # The gain is passed to rtl_sdr and SQLite: always use a decimal point.
+  LC_ALL=C awk -v g="${g:-${DEFAULT_GAIN:-40}}" 'BEGIN { if (g < 0) g = 0; if (g > 50) g = 50; print g + 0 }'
 }
-is_2m() { awk -v f="$1" 'BEGIN { exit !(f > 0 && f < 300) }'; }
+is_2m() { LC_ALL=C awk -v f="$1" 'BEGIN { exit !(f > 0 && f < 300) }'; }
 
 # sdr_roles: JSON list of the RTL-SDRs with each one's role (70cm, 2m, 2m+70cm, meteor =
 # Raspberry-SatWX's, meteor+2m when a band borrows it, spare), as schedule.sh saves it for the
